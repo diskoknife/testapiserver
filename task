@@ -1,0 +1,31 @@
+Hello,
+
+You have passed the screening stage.
+
+Here is the task:
+
+TASK:
+
+Project Setup:
+Create a simple web server using Python or Node.js.
+Select any public API that supports text-based queries.
+Proxy the APIs from this web server.
+Dockerize the application.
+Install Database - RethinkDB\MongoDB using Docker.
+Establish a connection from the application to the chosen database using environment variables.
+Feature Implementation:
+
+Docker Compose:
+
+Create a Docker Compose configuration to run the above services together.
+Kubernetes:
+
+Set up a Kubernetes cluster to orchestrate the solution.
+Use Kustomize to create configurations for three different clusters: dev, staging, and production.
+Control various layers using Kustomize (e.g., ports, connection URLs).
+Install Ingress and configure communication between pods using appropriate services.
+Create a Kubernetes secret for the exposed API.
+Create a Kubernetes secret for the Database credentials and utilize it within pods to connect securely to the database.
+Implement a Kubernetes CronJob that rotates the credentials every minute and triggers pod reconnections to the database - strive to zero downtime of the services.
+
+You need to do in github, and share the link with me, please find some time to do it as soon as possible.
