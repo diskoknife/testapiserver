@@ -1,0 +1,29 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: news-proxy
+    includeSelectors: true
+
+resources:
+  - secrets.yaml
+  - mongo.yaml
+  - app.yaml
+  - ingress.yaml
+  - rotation-rbac.yaml
+  - rotation-cronjob.yaml
+  - debug-pod.yaml
+
+configMapGenerator:
+  - name: mongo-init-scripts
+    files:
+      - mongo-init-user.sh=scripts/mongo-init-user.sh
+  - name: rotation-scripts
+    files:
+      - rotate-credentials.sh=scripts/rotate-credentials.sh
+
+# Keep generated ConfigMap names stable so the StatefulSet/CronJob references
+# resolve without hash suffixes.
+generatorOptions:
+  disableNameSuffixHash: true

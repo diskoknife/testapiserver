@@ -1,0 +1,83 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: news-proxy
+  labels:
+    app: news-proxy
+spec:
+  selector:
+    app: news-proxy
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: news-proxy
+  labels:
+    app: news-proxy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: news-proxy
+  template:
+    metadata:
+      labels:
+        app: news-proxy
+    spec:
+      containers:
+        - name: api
+          image: news-proxy:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+          env:
+            - name: MONGO_HOST
+              value: mongo
+            - name: MONGO_PORT
+              value: "27017"
+            - name: MONGO_DB
+              value: newsproxy
+            - name: MONGO_AUTH_SOURCE
+              value: admin
+            # DB credentials are mounted as files (rotated by the CronJob); the
+            # app re-reads them on /internal/reconnect.
+            - name: MONGO_USER_FILE
+              value: /etc/mongo-credentials/username
+            - name: MONGO_PASSWORD_FILE
+              value: /etc/mongo-credentials/password
+            - name: NEWS_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: newsapi-credentials
+                  key: api-key
+          volumeMounts:
+            - name: mongo-credentials
+              mountPath: /etc/mongo-credentials
+              readOnly: true
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+      volumes:
+        - name: mongo-credentials
+          secret:
+            secretName: mongo-app-credentials

@@ -1,0 +1,21 @@
+# Minimal helper pod for testing connectivity from inside the cluster:
+#   kubectl exec -it debug -- curl -s http://news-proxy:8000/health
+#   kubectl exec -it debug -- curl -s "http://news-proxy:8000/news?q=bitcoin"
+apiVersion: v1
+kind: Pod
+metadata:
+  name: debug
+  labels:
+    app: debug
+spec:
+  containers:
+    - name: curl
+      image: curlimages/curl:8.11.1
+      command: ["sleep", "infinity"]
+      resources:
+        requests:
+          cpu: "10m"
+          memory: "32Mi"
+        limits:
+          cpu: "50m"
+          memory: "64Mi"
