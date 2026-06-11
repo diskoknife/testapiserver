@@ -1,0 +1,69 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: news-proxy-prod
+namePrefix: prod-
+
+resources:
+  - ../../base
+
+labels:
+  - pairs:
+      environment: production
+    includeSelectors: true
+
+images:
+  - name: news-proxy
+    newTag: latest
+
+replicas:
+  - name: news-proxy
+    count: 3
+
+patches:
+  # --- Routing layer: per-env ingress host ---
+  - target:
+      kind: Ingress
+      name: news-proxy
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: news-proxy.prod.local
+
+  # --- Resource requests/limits per object ---
+  - target:
+      kind: Deployment
+      name: news-proxy
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests: { cpu: "250m", memory: "512Mi" }
+          limits:   { cpu: "1", memory: "1Gi" }
+  - target:
+      kind: StatefulSet
+      name: mongo
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests: { cpu: "500m", memory: "1Gi" }
+          limits:   { cpu: "2", memory: "2Gi" }
+  - target:
+      kind: CronJob
+      name: credential-rotator
+    patch: |-
+      - op: replace
+        path: /spec/jobTemplate/spec/template/spec/containers/0/resources
+        value:
+          requests: { cpu: "50m", memory: "128Mi" }
+          limits:   { cpu: "200m", memory: "256Mi" }
+  - target:
+      kind: Pod
+      name: debug
+    patch: |-
+      - op: replace
+        path: /spec/containers/0/resources
+        value:
+          requests: { cpu: "10m", memory: "32Mi" }
+          limits:   { cpu: "50m", memory: "64Mi" }
